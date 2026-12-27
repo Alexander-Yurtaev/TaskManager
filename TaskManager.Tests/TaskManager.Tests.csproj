@@ -24,6 +24,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\TaskManager.Data.SQLite\TaskManager.Data.SQLite.csproj" />
+    <ProjectReference Include="..\TaskManager.Desktop\TaskManager.Desktop.csproj" />
   </ItemGroup>
 
   <ItemGroup>

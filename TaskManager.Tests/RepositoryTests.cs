@@ -1,7 +1,10 @@
-﻿using FluentAssertions;
+﻿using AutoMapper;
+using FluentAssertions;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
 using TaskManager.Data.SQLite;
+using TaskManager.Desktop.Services;
 
 namespace TaskManager.Tests;
 
@@ -9,6 +12,7 @@ public class RepositoryTests : IDisposable, IAsyncDisposable
 {
     private readonly SqliteConnection _connection;
     private readonly LiteDataContext _context;
+    private readonly ITaskRepository _taskRepository;
 
     public RepositoryTests()
     {
@@ -20,15 +24,34 @@ public class RepositoryTests : IDisposable, IAsyncDisposable
             .Options;
 
         _context = new LiteDataContext(options);
-
         _context.Database.EnsureCreated();
+        _taskRepository = new LiteDbTaskRepository(_context, CreateMapper());
     }
 
     [Fact]
-    public void GetAllTasks()
+    public async Task GetAllTasksAsync()
     {
-
+        var tasks = await _taskRepository.GetTaskItemsAsync();
+        tasks.Should().NotBeNull();
     }
+
+    #region Private Methods
+
+    private IMapper CreateMapper()
+    {
+        return CreateConfig().CreateMapper();
+    }
+
+    private MapperConfiguration CreateConfig()
+    {
+        return new MapperConfiguration(cfg =>
+        {
+            cfg.AddProfile<Desktop.Profilers>();
+        }, new NullLoggerFactory());
+    }
+
+
+    #endregion Private Methods
 
     #region IDisposable
 
@@ -44,5 +67,5 @@ public class RepositoryTests : IDisposable, IAsyncDisposable
         await _connection.DisposeAsync();
     }
 
-    #endregion
+    #endregion IDisposable
 }
