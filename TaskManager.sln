@@ -15,7 +15,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TaskManager.Desktop", "Task
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TaskManager.Data.SQLite", "TaskManager.Data.SQLite\TaskManager.Data.SQLite.csproj", "{EB6A7BCF-D139-4C72-B668-896A3134D7DB}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TaskManager.Data.Entities", "TaskManager.Data.Entities\TaskManager.Data.Entities.csproj", "{CD71A60B-F801-42A0-BBBB-5040AB7B8D0C}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TaskManager.Data", "TaskManager.Data\TaskManager.Data.csproj", "{2CEE0276-CE4A-CE8A-7DA3-7F1E1160C4EE}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -35,10 +35,10 @@ Global
 		{EB6A7BCF-D139-4C72-B668-896A3134D7DB}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{EB6A7BCF-D139-4C72-B668-896A3134D7DB}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{EB6A7BCF-D139-4C72-B668-896A3134D7DB}.Release|Any CPU.Build.0 = Release|Any CPU
-		{CD71A60B-F801-42A0-BBBB-5040AB7B8D0C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{CD71A60B-F801-42A0-BBBB-5040AB7B8D0C}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{CD71A60B-F801-42A0-BBBB-5040AB7B8D0C}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{CD71A60B-F801-42A0-BBBB-5040AB7B8D0C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2CEE0276-CE4A-CE8A-7DA3-7F1E1160C4EE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2CEE0276-CE4A-CE8A-7DA3-7F1E1160C4EE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2CEE0276-CE4A-CE8A-7DA3-7F1E1160C4EE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2CEE0276-CE4A-CE8A-7DA3-7F1E1160C4EE}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

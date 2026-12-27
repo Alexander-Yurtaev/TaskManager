@@ -1,9 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore;
-using TaskManager.Data.Entities;
+﻿namespace TaskManager.Data.SQLite;
 
-namespace TaskManager.Data.SQLite;
-
-public class LiteDataContext : DbContext
+public class LiteDataContext : DbContextBase
 {
-    public DbSet<TaskItem> TaskItems { get; set; }
+    
 }
