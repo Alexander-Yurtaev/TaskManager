@@ -7,4 +7,5 @@ namespace TaskManager.Desktop.Services;
 public interface ITaskRepository
 {
     Task<List<TaskItem>> GetTaskItemsAsync();
+    Task AddTaskItemAsync(TaskItem task);
 }

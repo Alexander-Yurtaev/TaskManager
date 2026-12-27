@@ -4,6 +4,7 @@ using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using TaskManager.Data.SQLite;
+using TaskManager.Desktop.Models;
 using TaskManager.Desktop.Services;
 
 namespace TaskManager.Tests;
@@ -33,6 +34,20 @@ public class RepositoryTests : IDisposable, IAsyncDisposable
     {
         var tasks = await _taskRepository.GetTaskItemsAsync();
         tasks.Should().NotBeNull();
+    }
+
+    [Fact]
+    public async Task GetAddTaskAsync()
+    {
+        var model = new TaskItem
+        {
+            Title = "Тестовое задание",
+            CreatedAt = DateTime.UtcNow,
+        };
+
+        await _taskRepository.AddTaskItemAsync(model);
+        var count = await _context.TaskItems.CountAsync();
+        count.Should().Be(1);
     }
 
     #region Private Methods
