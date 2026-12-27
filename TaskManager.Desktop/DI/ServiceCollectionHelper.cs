@@ -20,6 +20,7 @@ public static class ServiceCollectionHelper
             _serviceCollection = [];
             _serviceCollection
                 .UseLogging()
+                .UseMessageService()
                 .UseAutoMapper()
                 .UseDbContext()
                 .UseRepositories()
@@ -65,5 +66,12 @@ public static class ServiceCollectionHelper
         cs.AddSingleton<MainWindow>();
 
         return cs;
+    }
+
+    private static ServiceCollection UseMessageService(this ServiceCollection sc)
+    {
+        sc.AddScoped<IMessageService, MessageService>();
+
+        return sc;
     }
 }

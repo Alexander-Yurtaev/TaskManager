@@ -1,13 +1,17 @@
 using System;
 using Avalonia.Controls;
+using TaskManager.Desktop.Services;
 using TaskManager.Desktop.ViewModels;
 
 namespace TaskManager.Desktop.Views;
 
 public partial class MainWindow : Window
 {
-    public MainWindow(MainViewModel viewModel)
+    private readonly IMessageService _messageService;
+
+    public MainWindow(MainViewModel viewModel, IMessageService messageService)
     {
+        _messageService = messageService;
         InitializeComponent();
 
         DataContextChanged += OnDataContextChanged;
@@ -23,7 +27,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            throw;
+            await _messageService.ShowInfoAsync("Ошибка при загрузке данных", ex.Message);
         }
     }
 }
