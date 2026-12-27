@@ -14,9 +14,12 @@ public class RepositoryTests : IDisposable, IAsyncDisposable
     private readonly SqliteConnection _connection;
     private readonly LiteDataContext _context;
     private readonly ITaskRepository _taskRepository;
+    private readonly IMapper _mapper;
 
     public RepositoryTests()
     {
+        _mapper = CreateMapper();
+
         _connection = new SqliteConnection("Data Source=:memory:");
         _connection.Open();
 
@@ -26,28 +29,53 @@ public class RepositoryTests : IDisposable, IAsyncDisposable
 
         _context = new LiteDataContext(options);
         _context.Database.EnsureCreated();
-        _taskRepository = new LiteDbTaskRepository(_context, CreateMapper());
+        _taskRepository = new LiteDbTaskRepository(_context, _mapper);
     }
 
     [Fact]
     public async Task GetAllTasksAsync()
     {
+        // Arrange
+
+        // Act
         var tasks = await _taskRepository.GetTaskItemsAsync();
+
+        // Assert
         tasks.Should().NotBeNull();
     }
 
     [Fact]
     public async Task GetAddTaskAsync()
     {
-        var model = new TaskItem
-        {
-            Title = "Тестовое задание",
-            CreatedAt = DateTime.UtcNow,
-        };
+        // Arrange
+        var model = CreateTaskItem("Тестовое задание");
 
+        // Act
         await _taskRepository.AddTaskItemAsync(model);
-        var count = await _context.TaskItems.CountAsync();
+
+        // Assert
+        var count = await _context.TaskItems.CountAsync(TestContext.Current.CancellationToken);
         count.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task RemoveTaskItemAsync()
+    {
+        // Arrange
+        var model = CreateTaskItem("Тестовое задание");
+        var entity = _mapper.Map<Data.Entities.TaskItem>(model);
+        _context.TaskItems.Add(entity);
+        await _context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        // Act
+        await _taskRepository.RemoveTaskItemAsync(entity.Id);
+
+        // Assert
+        var deletedEntity = await _context.TaskItems
+            .FirstOrDefaultAsync(t => t.Id == entity.Id, TestContext.Current.CancellationToken);
+
+        deletedEntity.Should().NotBeNull();
+        deletedEntity.IsDeleted.Should().BeTrue();
     }
 
     #region Private Methods
@@ -65,6 +93,16 @@ public class RepositoryTests : IDisposable, IAsyncDisposable
         }, new NullLoggerFactory());
     }
 
+    private TaskItem CreateTaskItem(string title)
+    {
+        var model = new TaskItem
+        {
+            Title = title,
+            CreatedAt = DateTime.UtcNow,
+        };
+
+        return model;
+    }
 
     #endregion Private Methods
 

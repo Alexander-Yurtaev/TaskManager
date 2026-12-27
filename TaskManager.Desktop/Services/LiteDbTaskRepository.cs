@@ -36,11 +36,21 @@ public class LiteDbTaskRepository : ITaskRepository
     {
         var entity = _mapper.Map<Data.Entities.TaskItem>(model);
         _dbContext.TaskItems.Add(entity);
-        var count = await _dbContext.SaveChangesAsync();
-        if (count != 1)
+        await _dbContext.SaveChangesAsync();
+    }
+
+    public async Task RemoveTaskItemAsync(Guid id)
+    {
+        var entity = await _dbContext.TaskItems
+            .FirstOrDefaultAsync(t => t.Id == id && !t.IsDeleted);
+
+        if (entity == null)
         {
-            throw new InvalidOperationException("Задача не сохранена");
+            throw new InvalidOperationException($"Задача с Id={id} не найдена.");
         }
+
+        entity.IsDeleted = true;
+        await _dbContext.SaveChangesAsync();
     }
 
     #endregion
