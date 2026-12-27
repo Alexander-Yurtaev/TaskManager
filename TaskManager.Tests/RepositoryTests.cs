@@ -51,7 +51,7 @@ public class RepositoryTests : IDisposable, IAsyncDisposable
         var model = CreateTaskItem("Тестовое задание");
 
         // Act
-        await _taskRepository.SaveAsync([model], [], []);
+        await _taskRepository.SaveAsync([model], []);
 
         // Assert
         var count = await _context.TaskItems.CountAsync(TestContext.Current.CancellationToken);
@@ -70,7 +70,7 @@ public class RepositoryTests : IDisposable, IAsyncDisposable
 
         // Act
         model.IsCompleted = true;
-        await _taskRepository.SaveAsync([], [model], []);
+        await _taskRepository.SaveAsync([], [model]);
 
         // Assert
         var updatedEntity = await _context.TaskItems
@@ -90,7 +90,7 @@ public class RepositoryTests : IDisposable, IAsyncDisposable
         await _context.SaveChangesAsync(TestContext.Current.CancellationToken);
 
         // Act
-        await _taskRepository.SaveAsync([], [], [entity.Id]);
+        await _taskRepository.DeleteAsync(entity.Id);
 
         // Assert
         var deletedEntity = await _context.TaskItems

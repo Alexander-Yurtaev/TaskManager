@@ -32,6 +32,18 @@
                         </DataTemplate>
                     </TableViewColumn.CellTemplate>
                 </TableViewColumn>
+                <TableViewColumn>
+                    <TableViewColumn.CellTemplate>
+                        <DataTemplate x:CompileBindings="False">
+                          <Button Command="{Binding DataContext.DeleteCommand,
+                                            RelativeSource={RelativeSource AncestorType=TableView}}"
+                                  CommandParameter="{Binding}">
+                          <Image Source="/Assets/Trash.png"
+                                 Width="24" Height="24"/>
+                        </Button>
+                      </DataTemplate>
+                    </TableViewColumn.CellTemplate>
+                </TableViewColumn>
             </TableView.Columns>
         </TableView>
 

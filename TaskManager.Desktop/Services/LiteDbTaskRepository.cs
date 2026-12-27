@@ -34,15 +34,14 @@ public class LiteDbTaskRepository : ITaskRepository
         return result;
     }
 
-    public async Task SaveAsync(TaskItem[] added, TaskItem[] updated, Guid[] removed)
+    public async Task SaveAsync(TaskItem[] added, TaskItem[] updated)
     {
         var transaction = await _dbContext.Database.BeginTransactionAsync();
         try
         {
             AddTaskItems(added);
             await UpdateTaskItemsAsync(updated);
-            await RemoveTaskItemsAsync(removed);
-
+            
             await _dbContext.SaveChangesAsync();
             await transaction.CommitAsync();
         }
@@ -51,6 +50,22 @@ public class LiteDbTaskRepository : ITaskRepository
             await transaction.RollbackAsync();
             throw;
         }
+    }
+
+    public async Task DeleteAsync(Guid id)
+    {
+        var entity = await _dbContext.TaskItems
+            .FirstOrDefaultAsync(t => t.Id == id && !t.IsDeleted);
+
+        if (entity == null)
+        {
+            throw new InvalidOperationException($"Задача с Id={id} не найдена.");
+        }
+
+        entity.IsDeleted = true;
+        entity.DeletedAt = DateTime.UtcNow;
+
+        await _dbContext.SaveChangesAsync();
     }
 
     #endregion  Implementation of ITaskRepository
@@ -79,23 +94,6 @@ public class LiteDbTaskRepository : ITaskRepository
             }
 
             entity.IsCompleted = model.IsCompleted;
-        }
-    }
-
-    private async Task RemoveTaskItemsAsync(Guid[] ids)
-    {
-        foreach (var id in ids)
-        {
-            var entity = await _dbContext.TaskItems
-                .FirstOrDefaultAsync(t => t.Id == id && !t.IsDeleted);
-
-            if (entity == null)
-            {
-                throw new InvalidOperationException($"Задача с Id={id} не найдена.");
-            }
-
-            entity.IsDeleted = true;
-            entity.DeletedAt = DateTime.UtcNow;
         }
     }
 

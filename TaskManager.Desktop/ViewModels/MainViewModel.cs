@@ -6,6 +6,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
 using System.Threading.Tasks;
+using MsBox.Avalonia.Enums;
 using TaskManager.Desktop.Models;
 using TaskManager.Desktop.Services;
 
@@ -44,12 +45,7 @@ public partial class MainViewModel : ViewModelBase
                 .Select(vm => vm.GetAppliedModel())
                 .ToArray();
 
-            var removed = TaskItems
-                .Where(t => t.IsDeleted)
-                .Select(vm => vm.Model.Id)
-                .ToArray();
-
-            await _repository.SaveAsync(added, updated, removed);
+            await _repository.SaveAsync(added, updated);
             await LoadDataAsync();
 
             await _messageService.ShowInfoAsync("Сохранение", "Изменения сохранены");
@@ -66,20 +62,42 @@ public partial class MainViewModel : ViewModelBase
         return TaskItems.Any(t => t.HasChanged);
     }
 
+    [RelayCommand]
+    private async Task DeleteAsync(TaskItemViewModel vm)
+    {
+        try
+        {
+            var result = await _messageService.ShowConfirmDialog("Удаление",
+                $"Вы действительно хотите удалить задачу '{vm.Title}'?",
+                ButtonEnum.YesNo, Icon.Question);
+
+            if (result != ButtonResult.Yes) return;
+
+            await _repository.DeleteAsync(vm.Model.Id);
+            await LoadDataAsync();
+
+            await _messageService.ShowInfoAsync("Удаление", "Задача удалена");
+        }
+        catch (Exception e)
+        {
+            _logger.LogError(e, "Ошибка при удалении задачи");
+            await _messageService.ShowInfoAsync("Ошибка при удалении задачи", e.Message);
+        }
+    }
+
     public async Task LoadDataAsync()
     {
         try
         {
             var items = await _repository.GetTaskItemsAsync();
 
-            if (items.Count == 0)
-            {
-                var item = new TaskItem { Title = "Test Task" };
-                var completed = new TaskItem { Title = "Completed Test Task", IsCompleted = true };
-                await _repository.SaveAsync([item, completed], [], []);
-
-                items = await _repository.GetTaskItemsAsync();
-            }
+            //if (items.Count == 0)
+            //{
+            //    var item = new TaskItem { Title = "Test Task" };
+            //    var completed = new TaskItem { Title = "Completed Test Task", IsCompleted = true };
+            //    await _repository.SaveAsync([item, completed], []);
+            //    items = await _repository.GetTaskItemsAsync();
+            //}
 
             foreach (var vm in TaskItems.ToArray())
             {

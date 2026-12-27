@@ -21,6 +21,26 @@ public class MessageService : IMessageService
         await ShowMessageAsync(Icon.Error, title, message);
     }
 
+    public async Task<ButtonResult> ShowConfirmDialog(string title, string message, ButtonEnum buttons, Icon icon)
+    {
+        var box = MessageBoxManager
+            .GetMessageBoxStandard(
+            title,
+            message,
+            buttons,
+            icon);
+
+        var owner = GetMainWindow();
+        if (owner != null)
+        {
+            return await box.ShowWindowDialogAsync(owner);
+        }
+        else
+        {
+            return await box.ShowWindowAsync();
+        }
+    }
+
     #endregion Implementation of IMessageService
 
     #region Private Methods
