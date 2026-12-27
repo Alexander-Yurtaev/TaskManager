@@ -6,10 +6,12 @@ namespace TaskManager.Data.SQLite;
 public class LiteDataContextFactory
     : IDesignTimeDbContextFactory<LiteDataContext>
 {
+    public const string ConnectionString = "Data Source=taskmanager.db";
+
     public LiteDataContext CreateDbContext(string[] args)
     {
         var options = new DbContextOptionsBuilder<LiteDataContext>()
-            .UseSqlite("Data Source=taskmanager.db")
+            .UseSqlite(ConnectionString)
             .Options;
 
         return new LiteDataContext(options);

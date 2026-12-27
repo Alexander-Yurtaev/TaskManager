@@ -1,6 +1,7 @@
-﻿using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.Extensions.DependencyInjection;
 using System;
+using Microsoft.EntityFrameworkCore;
+using TaskManager.Data;
 using TaskManager.Data.SQLite;
 using TaskManager.Desktop.Services;
 using TaskManager.Desktop.ViewModels;
@@ -18,6 +19,7 @@ public static class ServiceCollectionHelper
         {
             _serviceCollection = [];
             _serviceCollection
+                .UseLogging()
                 .UseAutoMapper()
                 .UseDbContext()
                 .UseRepositories()
@@ -25,6 +27,13 @@ public static class ServiceCollectionHelper
         }
 
         return _serviceCollection.BuildServiceProvider();
+    }
+
+    private static ServiceCollection UseLogging(this ServiceCollection sc)
+    {
+        sc.AddLogging();
+
+        return sc;
     }
 
     private static ServiceCollection UseAutoMapper(this ServiceCollection sc)
@@ -36,7 +45,9 @@ public static class ServiceCollectionHelper
 
     private static ServiceCollection UseDbContext(this ServiceCollection sc)
     {
-        sc.AddDbContext<DbContext, LiteDataContext>(ServiceLifetime.Scoped);
+        sc.AddDbContext<DbContextBase, LiteDataContext>(options =>
+                options.UseSqlite(LiteDataContextFactory.ConnectionString),
+            ServiceLifetime.Scoped);
 
         return sc;
     }
