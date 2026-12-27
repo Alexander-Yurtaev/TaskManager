@@ -59,6 +59,27 @@ public class RepositoryTests : IDisposable, IAsyncDisposable
     }
 
     [Fact]
+    public async Task CompletedTaskItemAsync()
+    {
+        // Arrange
+        var model = CreateTaskItem("Тестовое задание");
+        var entity = _mapper.Map<Data.Entities.TaskItem>(model);
+        _context.TaskItems.Add(entity);
+        await _context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        // Act
+        await _taskRepository.CompletedTaskItemAsync(entity.Id, true);
+
+        // Assert
+        var completedEntity = await _context.TaskItems
+            .FirstOrDefaultAsync(t => t.Id == entity.Id, TestContext.Current.CancellationToken);
+
+        completedEntity.Should().NotBeNull();
+        completedEntity.IsCompleted.Should().BeTrue();
+        completedEntity.IsDeleted.Should().BeFalse();
+    }
+
+    [Fact]
     public async Task RemoveTaskItemAsync()
     {
         // Arrange

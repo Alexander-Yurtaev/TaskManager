@@ -10,6 +10,6 @@
     </Application.DataTemplates>
 
     <Application.Styles>
-        <Fluent2Theme />
+        <FluentTheme />
     </Application.Styles>
 </Application>

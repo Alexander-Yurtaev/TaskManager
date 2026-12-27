@@ -15,8 +15,22 @@
         <vm:MainViewModel />
     </Design.DataContext>
 
-    <TextBox Text="{Binding Greeting}"
-             HorizontalAlignment="Center"
-             VerticalAlignment="Center" />
+    <DockPanel Margin="10">
+        <TextBlock DockPanel.Dock="Top" Text="Задачи" FontSize="20" Margin="0,0,0,10" />
+
+        <TableView ItemsSource="{Binding TaskItems}">
+            <TableView.Columns>
+                <TableViewColumn Header="Название" Binding="{Binding Title}" />
+                <TableViewColumn Header="Создан" Binding="{Binding CreatedAt}" />
+                <TableViewColumn Header="Завершен">
+                    <TableViewColumn.CellTemplate>
+                        <DataTemplate>
+                            <CheckBox IsChecked="{Binding IsCompleted}" />
+                        </DataTemplate>
+                    </TableViewColumn.CellTemplate>
+                </TableViewColumn>
+            </TableView.Columns>
+        </TableView>
+    </DockPanel>
 
 </Window>
