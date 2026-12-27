@@ -13,11 +13,25 @@ public class MessageService : IMessageService
 
     public async Task ShowInfoAsync(string title, string message)
     {
+        await ShowMessageAsync(Icon.Info, title, message);
+    }
+
+    public async Task ShowErrorAsync(string title, string message)
+    {
+        await ShowMessageAsync(Icon.Error, title, message);
+    }
+
+    #endregion Implementation of IMessageService
+
+    #region Private Methods
+
+    private async Task ShowMessageAsync(Icon icon, string title, string message)
+    {
         var box = MessageBoxManager.GetMessageBoxStandard(
             title,
             message,
             ButtonEnum.Ok,
-            Icon.Info);
+            icon);
 
         var owner = GetMainWindow();
         if (owner != null)
@@ -29,10 +43,6 @@ public class MessageService : IMessageService
             await box.ShowWindowAsync();
         }
     }
-
-    #endregion Implementation of IMessageService
-
-    #region Private Methods
 
     private Window? GetMainWindow()
     {
