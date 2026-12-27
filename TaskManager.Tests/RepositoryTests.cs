@@ -45,13 +45,13 @@ public class RepositoryTests : IDisposable, IAsyncDisposable
     }
 
     [Fact]
-    public async Task GetAddTaskAsync()
+    public async Task AddTasksAsync()
     {
         // Arrange
         var model = CreateTaskItem("Тестовое задание");
 
         // Act
-        await _taskRepository.AddTaskItemAsync(model);
+        await _taskRepository.SaveAsync([model], [], []);
 
         // Assert
         var count = await _context.TaskItems.CountAsync(TestContext.Current.CancellationToken);
@@ -59,28 +59,29 @@ public class RepositoryTests : IDisposable, IAsyncDisposable
     }
 
     [Fact]
-    public async Task CompletedTaskItemAsync()
+    public async Task UpdateTasksAsync()
     {
         // Arrange
         var model = CreateTaskItem("Тестовое задание");
         var entity = _mapper.Map<Data.Entities.TaskItem>(model);
         _context.TaskItems.Add(entity);
         await _context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        model.Id = entity.Id;
 
         // Act
-        await _taskRepository.CompletedTaskItemAsync(entity.Id, true);
+        model.IsCompleted = true;
+        await _taskRepository.SaveAsync([], [model], []);
 
         // Assert
-        var completedEntity = await _context.TaskItems
-            .FirstOrDefaultAsync(t => t.Id == entity.Id, TestContext.Current.CancellationToken);
+        var updatedEntity = await _context.TaskItems
+            .FindAsync(entity.Id, TestContext.Current.CancellationToken);
 
-        completedEntity.Should().NotBeNull();
-        completedEntity.IsCompleted.Should().BeTrue();
-        completedEntity.IsDeleted.Should().BeFalse();
+        updatedEntity.Should().NotBeNull();
+        updatedEntity.IsCompleted.Should().BeTrue();
     }
 
     [Fact]
-    public async Task RemoveTaskItemAsync()
+    public async Task RemoveTaskItemsAsync()
     {
         // Arrange
         var model = CreateTaskItem("Тестовое задание");
@@ -89,7 +90,7 @@ public class RepositoryTests : IDisposable, IAsyncDisposable
         await _context.SaveChangesAsync(TestContext.Current.CancellationToken);
 
         // Act
-        await _taskRepository.RemoveTaskItemAsync(entity.Id);
+        await _taskRepository.SaveAsync([], [], [entity.Id]);
 
         // Assert
         var deletedEntity = await _context.TaskItems

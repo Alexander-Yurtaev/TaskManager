@@ -8,7 +8,5 @@ namespace TaskManager.Desktop.Services;
 public interface ITaskRepository
 {
     Task<List<TaskItem>> GetTaskItemsAsync();
-    Task AddTaskItemAsync(TaskItem task);
-    Task CompletedTaskItemAsync(Guid id, bool isCompleted);
-    Task RemoveTaskItemAsync(Guid id);
+    Task SaveAsync(TaskItem[] added, TaskItem[] updated, Guid[] removed);
 }

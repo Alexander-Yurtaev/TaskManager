@@ -15,10 +15,13 @@
         <vm:MainViewModel />
     </Design.DataContext>
 
-    <DockPanel Margin="10">
-        <TextBlock DockPanel.Dock="Top" Text="Задачи" FontSize="20" Margin="0,0,0,10" />
+    <Grid Margin="10"
+          RowDefinitions="Auto,*,Auto">
+        <TextBlock Grid.Row="0" Text="Задачи" FontSize="20" Margin="0,0,0,10" />
 
-        <TableView ItemsSource="{Binding TaskItems}">
+        <TableView Grid.Row="1" 
+                   Margin="10"
+                   ItemsSource="{Binding TaskItems}">
             <TableView.Columns>
                 <TableViewColumn Header="Название" Binding="{Binding Title}" />
                 <TableViewColumn Header="Создан" Binding="{Binding CreatedAt}" />
@@ -31,6 +34,11 @@
                 </TableViewColumn>
             </TableView.Columns>
         </TableView>
-    </DockPanel>
+
+        <Button Grid.Row="2" 
+                HorizontalAlignment="Center"
+                Command="{Binding SaveCommand}"
+                Content="Сохранить"/>
+    </Grid>
 
 </Window>

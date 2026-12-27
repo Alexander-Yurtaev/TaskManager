@@ -1,8 +1,11 @@
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
+using System;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Linq;
+using System.Threading.Tasks;
 using TaskManager.Desktop.Models;
 using TaskManager.Desktop.Services;
 
@@ -12,15 +15,56 @@ public partial class MainViewModel : ViewModelBase
 {
     private readonly ITaskRepository _repository;
     private readonly ILogger<MainViewModel> _logger;
+    private readonly IMessageService _messageService;
 
-    public MainViewModel(ITaskRepository repository, ILogger<MainViewModel> logger)
+    public MainViewModel(ITaskRepository repository, 
+        ILogger<MainViewModel> logger,
+        IMessageService messageService)
     {
         _repository = repository;
         _logger = logger;
+        _messageService = messageService;
     }
 
     [ObservableProperty]
-    private List<TaskItem> _taskItems = [];
+    private ObservableCollection<TaskItemViewModel> _taskItems = [];
+
+    [RelayCommand(CanExecute = nameof(CanSave))]
+    private async Task SaveAsync()
+    {
+        try
+        {
+            var added = TaskItems
+                .Where(t => t.IsNew)
+                .Select(vm => vm.GetAppliedModel())
+                .ToArray();
+
+            var updated = TaskItems
+                .Where(t => t is { HasChanged: true, IsDeleted: false })
+                .Select(vm => vm.GetAppliedModel())
+                .ToArray();
+
+            var removed = TaskItems
+                .Where(t => t.IsDeleted)
+                .Select(vm => vm.Model.Id)
+                .ToArray();
+
+            await _repository.SaveAsync(added, updated, removed);
+            await LoadDataAsync();
+
+            await _messageService.ShowInfoAsync("Сохранение", "Изменения сохранены");
+        }
+        catch (Exception e)
+        {
+            _logger.LogError(e, "Ошибка при сохранении изменений");
+            await _messageService.ShowInfoAsync("Ошибка при сохранении изменений", e.Message);
+        }
+    }
+
+    private bool CanSave()
+    {
+        return TaskItems.Any(t => t.HasChanged);
+    }
 
     public async Task LoadDataAsync()
     {
@@ -31,15 +75,24 @@ public partial class MainViewModel : ViewModelBase
             if (items.Count == 0)
             {
                 var item = new TaskItem { Title = "Test Task" };
-                await _repository.AddTaskItemAsync(item);
-
-                item = new TaskItem { Title = "Completed Test Task", IsCompleted = true };
-                await _repository.AddTaskItemAsync(item);
+                var completed = new TaskItem { Title = "Completed Test Task", IsCompleted = true };
+                await _repository.SaveAsync([item, completed], [], []);
 
                 items = await _repository.GetTaskItemsAsync();
             }
 
-            TaskItems = items;
+            foreach (var vm in TaskItems.ToArray())
+            {
+                vm.PropertyChanged -= VmOnPropertyChanged;
+                TaskItems.Remove(vm);
+            }
+            
+            foreach (var vm in items.Select(i => new TaskItemViewModel(i)).ToList())
+            {
+                vm.PropertyChanged += VmOnPropertyChanged;
+                TaskItems.Add(vm);
+            }
+
             OnPropertyChanged(nameof(TaskItems));
         }
         catch (Exception e)
@@ -47,5 +100,10 @@ public partial class MainViewModel : ViewModelBase
             _logger.LogError(e, "Ошибка при выполнении метода MainViewModel.LoadDataAsync()");
             throw;
         }
+    }
+
+    private void VmOnPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        SaveCommand.NotifyCanExecuteChanged();
     }
 }

@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
-using Microsoft.Extensions.Logging;
 using TaskManager.Data;
 using TaskManager.Desktop.Models;
 
@@ -27,6 +26,7 @@ public class LiteDbTaskRepository : ITaskRepository
     public async Task<List<TaskItem>> GetTaskItemsAsync()
     {
         var entities = await _dbContext.TaskItems
+            .AsNoTracking()
             .Where(t => !t.IsDeleted)
             .ToListAsync();
 
@@ -34,42 +34,70 @@ public class LiteDbTaskRepository : ITaskRepository
         return result;
     }
 
-    public async Task AddTaskItemAsync(TaskItem model)
+    public async Task SaveAsync(TaskItem[] added, TaskItem[] updated, Guid[] removed)
     {
-        model.CreatedAt = DateTime.UtcNow;
-        var entity = _mapper.Map<Data.Entities.TaskItem>(model);
-        _dbContext.TaskItems.Add(entity);
-        await _dbContext.SaveChangesAsync();
-    }
-
-    public async Task CompletedTaskItemAsync(Guid id, bool isCompleted)
-    {
-        var entity = await _dbContext.TaskItems
-            .FirstOrDefaultAsync(t => t.Id == id && !t.IsDeleted);
-
-        if (entity == null)
+        var transaction = await _dbContext.Database.BeginTransactionAsync();
+        try
         {
-            throw new InvalidOperationException($"Задача с Id={id} не найдена.");
+            AddTaskItems(added);
+            await UpdateTaskItemsAsync(updated);
+            await RemoveTaskItemsAsync(removed);
+
+            await _dbContext.SaveChangesAsync();
+            await transaction.CommitAsync();
         }
-
-        entity.IsCompleted = isCompleted;
-        await _dbContext.SaveChangesAsync();
-    }
-
-    public async Task RemoveTaskItemAsync(Guid id)
-    {
-        var entity = await _dbContext.TaskItems
-            .FirstOrDefaultAsync(t => t.Id == id && !t.IsDeleted);
-
-        if (entity == null)
+        catch (Exception e)
         {
-            throw new InvalidOperationException($"Задача с Id={id} не найдена.");
+            await transaction.RollbackAsync();
+            throw;
         }
-
-        entity.IsDeleted = true;
-        entity.DeletedAt = DateTime.UtcNow;
-        await _dbContext.SaveChangesAsync();
     }
 
-    #endregion
+    #endregion  Implementation of ITaskRepository
+
+    #region Private Mathods
+
+    private void AddTaskItems(TaskItem[] tasks)
+    {
+        foreach (var model in tasks)
+        {
+            model.CreatedAt = DateTime.UtcNow;
+            var entity = _mapper.Map<Data.Entities.TaskItem>(model);
+            _dbContext.TaskItems.Add(entity);
+        }
+    }
+
+    private async Task UpdateTaskItemsAsync(TaskItem[] tasks)
+    {
+        foreach (var model in tasks)
+        {
+            var entity = await _dbContext.TaskItems.FindAsync(model.Id);
+
+            if (entity == null)
+            {
+                throw new InvalidOperationException($"Задача с Id={model.Id} не найдена.");
+            }
+
+            entity.IsCompleted = model.IsCompleted;
+        }
+    }
+
+    private async Task RemoveTaskItemsAsync(Guid[] ids)
+    {
+        foreach (var id in ids)
+        {
+            var entity = await _dbContext.TaskItems
+                .FirstOrDefaultAsync(t => t.Id == id && !t.IsDeleted);
+
+            if (entity == null)
+            {
+                throw new InvalidOperationException($"Задача с Id={id} не найдена.");
+            }
+
+            entity.IsDeleted = true;
+            entity.DeletedAt = DateTime.UtcNow;
+        }
+    }
+
+    #endregion Private Mathods
 }

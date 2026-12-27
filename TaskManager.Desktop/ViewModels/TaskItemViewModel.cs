@@ -1,0 +1,52 @@
+﻿using System;
+using CommunityToolkit.Mvvm.ComponentModel;
+using TaskManager.Desktop.Models;
+
+namespace TaskManager.Desktop.ViewModels;
+
+public partial class TaskItemViewModel : ViewModelBase
+{
+    public TaskItemViewModel(TaskItem model)
+    {
+        Model = model;
+
+        Title = Model.Title;
+        CreatedAt = Model.CreatedAt;
+        IsNew = Model.Id == Guid.Empty;
+        IsCompleted = Model.IsCompleted;
+    }
+
+    public TaskItem Model { get; }
+
+    [ObservableProperty] 
+    private string _title;
+
+    public DateTime CreatedAt { get; }
+
+    public bool IsNew { get; }
+
+    [ObservableProperty]
+    private bool _isCompleted;
+
+    [ObservableProperty]
+    private bool _isDeleted;
+
+    [ObservableProperty] 
+    private bool _hasChanged;
+
+    partial void OnIsCompletedChanged(bool value)
+    {
+        HasChanged = (IsCompleted != Model.IsCompleted) || IsDeleted || IsNew;
+    }
+
+    public TaskItem GetAppliedModel()
+    {
+        return new TaskItem
+        {
+            Id = Model.Id,
+            Title = Model.Title,
+            CreatedAt = Model.CreatedAt,
+            IsCompleted = IsCompleted
+        };
+    }
+}
