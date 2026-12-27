@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
+using Microsoft.Extensions.Logging;
 using TaskManager.Data;
 using TaskManager.Desktop.Models;
 
@@ -14,7 +15,8 @@ public class LiteDbTaskRepository : ITaskRepository
     private readonly DbContextBase _dbContext;
     private readonly IMapper _mapper;
 
-    public LiteDbTaskRepository(DbContextBase dbContext, IMapper mapper)
+    public LiteDbTaskRepository(DbContextBase dbContext, 
+        IMapper mapper)
     {
         _dbContext = dbContext;
         _mapper = mapper;
@@ -28,14 +30,29 @@ public class LiteDbTaskRepository : ITaskRepository
             .Where(t => !t.IsDeleted)
             .ToListAsync();
 
-        var result = _mapper.Map<List<TaskItem>>(entities.ToList());
+        var result = _mapper.Map<List<TaskItem>>(entities);
         return result;
     }
 
     public async Task AddTaskItemAsync(TaskItem model)
     {
+        model.CreatedAt = DateTime.UtcNow;
         var entity = _mapper.Map<Data.Entities.TaskItem>(model);
         _dbContext.TaskItems.Add(entity);
+        await _dbContext.SaveChangesAsync();
+    }
+
+    public async Task CompletedTaskItemAsync(Guid id, bool isCompleted)
+    {
+        var entity = await _dbContext.TaskItems
+            .FirstOrDefaultAsync(t => t.Id == id && !t.IsDeleted);
+
+        if (entity == null)
+        {
+            throw new InvalidOperationException($"Задача с Id={id} не найдена.");
+        }
+
+        entity.IsCompleted = isCompleted;
         await _dbContext.SaveChangesAsync();
     }
 
@@ -50,6 +67,7 @@ public class LiteDbTaskRepository : ITaskRepository
         }
 
         entity.IsDeleted = true;
+        entity.DeletedAt = DateTime.UtcNow;
         await _dbContext.SaveChangesAsync();
     }
 
