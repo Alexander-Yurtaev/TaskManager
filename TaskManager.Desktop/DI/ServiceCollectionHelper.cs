@@ -1,6 +1,9 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Serilog;
 using System;
-using Microsoft.EntityFrameworkCore;
+using System.IO;
 using TaskManager.Data;
 using TaskManager.Data.SQLite;
 using TaskManager.Desktop.Services;
@@ -32,7 +35,30 @@ public static class ServiceCollectionHelper
 
     private static ServiceCollection UseLogging(this ServiceCollection sc)
     {
-        sc.AddLogging();
+        var logPath = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "TaskManager",
+            "Logs",
+            "log-.txt");
+
+        Directory.CreateDirectory(Path.GetDirectoryName(logPath)!);
+
+        Log.Logger = new LoggerConfiguration()
+            .MinimumLevel.Information()
+            .WriteTo.File(
+                logPath,
+                rollingInterval: RollingInterval.Day,
+                retainedFileCountLimit: 14,
+                fileSizeLimitBytes: 10 * 1024 * 1024,
+                rollOnFileSizeLimit: true,
+                shared: true)
+            .CreateLogger();
+
+        sc.AddLogging(logging =>
+        {
+            logging.ClearProviders();
+            logging.AddSerilog(Log.Logger, dispose: false);
+        });
 
         return sc;
     }
