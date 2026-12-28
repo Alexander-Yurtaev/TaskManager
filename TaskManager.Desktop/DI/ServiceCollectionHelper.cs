@@ -47,8 +47,7 @@ public static class ServiceCollectionHelper
     private static ServiceCollection UseDbContext(this ServiceCollection sc)
     {
         sc.AddDbContext<DbContextBase, LiteDataContext>(options =>
-                options.UseSqlite(LiteDataContextFactory.ConnectionString),
-            ServiceLifetime.Scoped);
+                options.UseSqlite(LiteDataContextFactory.ConnectionString));
 
         return sc;
     }
