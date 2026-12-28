@@ -3,6 +3,7 @@ using FluentAssertions;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
+using System.ComponentModel.DataAnnotations;
 using TaskManager.Data.SQLite;
 using TaskManager.Desktop.Models;
 using TaskManager.Desktop.Services;
@@ -98,6 +99,20 @@ public class RepositoryTests : IDisposable, IAsyncDisposable
 
         deletedEntity.Should().NotBeNull();
         deletedEntity.IsDeleted.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task TryAddTaskWithoutTitle()
+    {
+        // Arrange
+        var model = CreateTaskItem("");
+
+        // Act
+        var act = () => _taskRepository.SaveAsync([model], []);
+
+        // Assert
+        await act.Should()
+            .ThrowAsync<ValidationException>("Задача без заголовка не должна сохраняться");
     }
 
     #region Private Methods

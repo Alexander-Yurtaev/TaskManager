@@ -1,6 +1,7 @@
 ﻿using System;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
@@ -78,6 +79,8 @@ public class LiteDbTaskRepository : ITaskRepository
         {
             model.CreatedAt = DateTime.UtcNow;
             var entity = _mapper.Map<Data.Entities.TaskItem>(model);
+
+            ValidateEntity(entity);
             _dbContext.TaskItems.Add(entity);
         }
     }
@@ -94,7 +97,13 @@ public class LiteDbTaskRepository : ITaskRepository
             }
 
             entity.IsCompleted = model.IsCompleted;
+            ValidateEntity(entity);
         }
+    }
+
+    private void ValidateEntity(Data.Entities.TaskItem entity)
+    {
+        Validator.ValidateObject(entity, new ValidationContext(entity));
     }
 
     #endregion Private Mathods
