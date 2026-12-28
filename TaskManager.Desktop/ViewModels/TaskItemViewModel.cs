@@ -13,11 +13,15 @@ public partial class TaskItemViewModel : ViewModelBase
         Title = Model.Title;
         CreatedAt = Model.CreatedAt;
         IsNew = Model.Id == Guid.Empty;
+        IsEditing = IsNew;
         IsCompleted = Model.IsCompleted;
         RefreshHasChanged();
     }
 
     public TaskItem Model { get; }
+
+    [ObservableProperty]
+    private bool _isEditing;
 
     [ObservableProperty] 
     private string _title;
@@ -45,9 +49,9 @@ public partial class TaskItemViewModel : ViewModelBase
         return new TaskItem
         {
             Id = Model.Id,
-            Title = Model.Title,
+            Title = this.Title,
             CreatedAt = Model.CreatedAt,
-            IsCompleted = IsCompleted
+            IsCompleted = this.IsCompleted
         };
     }
 

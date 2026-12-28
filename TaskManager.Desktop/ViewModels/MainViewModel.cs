@@ -41,7 +41,7 @@ public partial class MainViewModel : ViewModelBase
                 .ToArray();
 
             var updated = TaskItems
-                .Where(t => t is { HasChanged: true, IsDeleted: false })
+                .Where(t => t is { HasChanged: true, IsNew: false })
                 .Select(vm => vm.GetAppliedModel())
                 .ToArray();
 

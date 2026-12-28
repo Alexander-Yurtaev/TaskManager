@@ -50,4 +50,15 @@ public partial class MainWindow : Window
         vm.AddItem(itemVm);
         grid.SelectedItem = itemVm;
     }
+
+    private void DataGrid_OnBeginningEdit(
+        object? sender,
+        DataGridBeginningEditEventArgs e)
+    {
+        if (e.Row.DataContext is not TaskItemViewModel item ||
+            !item.IsEditing)
+        {
+            e.Cancel = true;
+        }
+    }
 }

@@ -27,11 +27,19 @@
               GridLinesVisibility="All"
               BorderThickness="1" 
               BorderBrush="Gray"
+              IsReadOnly="False"
+              BeginningEdit="DataGrid_OnBeginningEdit"
               KeyUp="InputElement_OnKeyUp">
       <DataGrid.Columns>
-        <DataGridTextColumn Header="Название" Binding="{Binding Title}" IsReadOnly="True"/>
-        <DataGridTextColumn Header="Создан" Binding="{Binding CreatedAt}"  IsReadOnly="True"/>
-        <DataGridCheckBoxColumn Header="Завершен" Binding="{Binding IsCompleted}"  IsReadOnly="False"/>
+        <DataGridTextColumn Header="Название" 
+                            Binding="{Binding Title}" 
+                            IsReadOnly="false"/>
+        <DataGridTextColumn Header="Создан" 
+                            Binding="{Binding CreatedAt}"
+                            IsReadOnly="True"/>
+        <DataGridCheckBoxColumn Header="Завершен" 
+                                Binding="{Binding IsCompleted}"
+                                IsReadOnly="False"/>
         <DataGridTemplateColumn IsReadOnly="True">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:CompileBindings="False" DataType="vm:TaskItemViewModel">
