@@ -1,4 +1,5 @@
-﻿using Avalonia;
+﻿using System;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using MsBox.Avalonia;
@@ -16,8 +17,9 @@ public class MessageService : IMessageService
         await ShowMessageAsync(Icon.Info, title, message);
     }
 
-    public async Task ShowErrorAsync(string title, string message)
+    public async Task ShowErrorAsync(string title, Exception ex)
     {
+        var message = ex.GetBaseException().Message;
         await ShowMessageAsync(Icon.Error, title, message);
     }
 
