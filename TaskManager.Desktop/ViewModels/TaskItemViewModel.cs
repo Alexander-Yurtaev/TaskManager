@@ -23,7 +23,7 @@ public partial class TaskItemViewModel : ViewModelBase
     [ObservableProperty]
     private bool _isEditing;
 
-    [ObservableProperty] 
+    [ObservableProperty]
     private string _title;
 
     public DateTime CreatedAt { get; }
@@ -38,6 +38,11 @@ public partial class TaskItemViewModel : ViewModelBase
 
     [ObservableProperty] 
     private bool _hasChanged;
+
+    partial void OnTitleChanged(string value)
+    {
+        RefreshHasChanged();
+    }
 
     partial void OnIsCompletedChanged(bool value)
     {
