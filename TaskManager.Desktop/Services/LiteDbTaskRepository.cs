@@ -47,7 +47,7 @@ public class LiteDbTaskRepository : ITaskRepository
             await _dbContext.SaveChangesAsync();
             await transaction.CommitAsync();
         }
-        catch (Exception e)
+        catch
         {
             await transaction.RollbackAsync();
             throw;
@@ -104,7 +104,9 @@ public class LiteDbTaskRepository : ITaskRepository
 
     private void ValidateEntity(Data.Entities.TaskItem entity)
     {
-        Validator.ValidateObject(entity, new ValidationContext(entity));
+        Validator.ValidateObject(entity, 
+            new ValidationContext(entity), 
+            validateAllProperties: true);
     }
 
     #endregion Private Mathods

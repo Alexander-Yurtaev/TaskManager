@@ -75,7 +75,7 @@ public class RepositoryTests : IDisposable, IAsyncDisposable
 
         // Assert
         var updatedEntity = await _context.TaskItems
-            .FindAsync(entity.Id, TestContext.Current.CancellationToken);
+            .FindAsync([entity.Id], TestContext.Current.CancellationToken);
 
         updatedEntity.Should().NotBeNull();
         updatedEntity.IsCompleted.Should().BeTrue();
@@ -108,7 +108,7 @@ public class RepositoryTests : IDisposable, IAsyncDisposable
         var model = CreateTaskItem("");
 
         // Act
-        var act = () => _taskRepository.SaveAsync([model], []);
+        var act = async () => await _taskRepository.SaveAsync([model], []);
 
         // Assert
         await act.Should()
