@@ -29,6 +29,7 @@ public class LiteDbTaskRepository : ITaskRepository
         var entities = await _dbContext.TaskItems
             .AsNoTracking()
             .Where(t => !t.IsDeleted)
+            .OrderBy(t => t.CreatedAt)
             .ToListAsync();
 
         var result = _mapper.Map<List<TaskItem>>(entities);
