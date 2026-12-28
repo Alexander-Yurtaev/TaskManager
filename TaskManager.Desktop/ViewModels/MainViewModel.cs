@@ -53,7 +53,7 @@ public partial class MainViewModel : ViewModelBase
         catch (Exception e)
         {
             _logger.LogError(e, "Ошибка при сохранении изменений");
-            await _messageService.ShowInfoAsync("Ошибка при сохранении изменений", e.Message);
+            await _messageService.ShowErrorAsync("Ошибка при сохранении изменений", e);
         }
     }
 
@@ -67,6 +67,12 @@ public partial class MainViewModel : ViewModelBase
     {
         try
         {
+            if (vm.IsNew)
+            {
+                TaskItems.Remove(vm);
+                return;
+            }
+
             var result = await _messageService.ShowConfirmDialog("Удаление",
                 $"Вы действительно хотите удалить задачу '{vm.Title}'?",
                 ButtonEnum.YesNo, Icon.Question);
@@ -81,7 +87,7 @@ public partial class MainViewModel : ViewModelBase
         catch (Exception e)
         {
             _logger.LogError(e, "Ошибка при удалении задачи");
-            await _messageService.ShowInfoAsync("Ошибка при удалении задачи", e.Message);
+            await _messageService.ShowErrorAsync("Ошибка при удалении задачи", e);
         }
     }
 
@@ -91,13 +97,13 @@ public partial class MainViewModel : ViewModelBase
         {
             var items = await _repository.GetTaskItemsAsync();
 
-            //if (items.Count == 0)
-            //{
-            //    var item = new TaskItem { Title = "Test Task" };
-            //    var completed = new TaskItem { Title = "Completed Test Task", IsCompleted = true };
-            //    await _repository.SaveAsync([item, completed], []);
-            //    items = await _repository.GetTaskItemsAsync();
-            //}
+            if (items.Count == 0)
+            {
+                var item = new TaskItem { Title = "Test Task" };
+                var completed = new TaskItem { Title = "Completed Test Task", IsCompleted = true };
+                await _repository.SaveAsync([item, completed], []);
+                items = await _repository.GetTaskItemsAsync();
+            }
 
             foreach (var vm in TaskItems.ToArray())
             {
@@ -107,8 +113,7 @@ public partial class MainViewModel : ViewModelBase
             
             foreach (var vm in items.Select(i => new TaskItemViewModel(i)).ToList())
             {
-                vm.PropertyChanged += VmOnPropertyChanged;
-                TaskItems.Add(vm);
+                AddItem(vm);
             }
 
             OnPropertyChanged(nameof(TaskItems));
@@ -118,6 +123,13 @@ public partial class MainViewModel : ViewModelBase
             _logger.LogError(e, "Ошибка при выполнении метода MainViewModel.LoadDataAsync()");
             throw;
         }
+    }
+
+    public void AddItem(TaskItemViewModel vm)
+    {
+        vm.PropertyChanged += VmOnPropertyChanged;
+        TaskItems.Add(vm);
+        SaveCommand.NotifyCanExecuteChanged();
     }
 
     private void VmOnPropertyChanged(object? sender, PropertyChangedEventArgs e)

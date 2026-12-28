@@ -1,5 +1,8 @@
 using System;
+using System.Linq;
 using Avalonia.Controls;
+using Avalonia.Input;
+using TaskManager.Desktop.Models;
 using TaskManager.Desktop.Services;
 using TaskManager.Desktop.ViewModels;
 
@@ -29,5 +32,22 @@ public partial class MainWindow : Window
         {
             await _messageService.ShowInfoAsync("Ошибка при загрузке данных", ex.Message);
         }
+    }
+
+    private void InputElement_OnKeyUp(object? sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter) return;
+        if (sender is not DataGrid grid) return;
+        if (grid.DataContext is not MainViewModel vm) return;
+
+        if (vm.TaskItems.Any(i => i.IsNew)) return;
+
+        var item = new TaskItem
+        {
+            CreatedAt = DateTime.UtcNow
+        };
+        var itemVm = new TaskItemViewModel(item);
+        vm.AddItem(itemVm);
+        grid.SelectedItem = itemVm;
     }
 }

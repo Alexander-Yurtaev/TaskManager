@@ -14,6 +14,7 @@ public partial class TaskItemViewModel : ViewModelBase
         CreatedAt = Model.CreatedAt;
         IsNew = Model.Id == Guid.Empty;
         IsCompleted = Model.IsCompleted;
+        RefreshHasChanged();
     }
 
     public TaskItem Model { get; }
@@ -36,7 +37,7 @@ public partial class TaskItemViewModel : ViewModelBase
 
     partial void OnIsCompletedChanged(bool value)
     {
-        HasChanged = (IsCompleted != Model.IsCompleted) || IsDeleted || IsNew;
+        RefreshHasChanged();
     }
 
     public TaskItem GetAppliedModel()
@@ -48,5 +49,10 @@ public partial class TaskItemViewModel : ViewModelBase
             CreatedAt = Model.CreatedAt,
             IsCompleted = IsCompleted
         };
+    }
+
+    private void RefreshHasChanged()
+    {
+        HasChanged = (IsCompleted != Model.IsCompleted) || IsDeleted || IsNew;
     }
 }
