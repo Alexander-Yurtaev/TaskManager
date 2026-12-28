@@ -7,7 +7,8 @@
         x:Class="TaskManager.Desktop.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Icon="/Assets/avalonia-logo.ico"
-        Title="TaskManager.Desktop">
+        Title="TaskManager.Desktop"
+        KeyUp="InputElement_OnKeyUp">
 
   <Design.DataContext>
     <!-- This only sets the DataContext for the previewer in an IDE,
@@ -20,6 +21,7 @@
     <TextBlock Grid.Row="0" Text="Задачи" FontSize="20" Margin="0,0,0,10" />
 
     <DataGrid Grid.Row="1"
+              x:Name="TaskTable"
               Margin="20" ItemsSource="{Binding TaskItems}"
               CanUserReorderColumns="True"
               CanUserResizeColumns="True"
@@ -28,8 +30,7 @@
               BorderThickness="1" 
               BorderBrush="Gray"
               IsReadOnly="False"
-              BeginningEdit="DataGrid_OnBeginningEdit"
-              KeyUp="InputElement_OnKeyUp">
+              BeginningEdit="DataGrid_OnBeginningEdit">
       <DataGrid.Columns>
         <DataGridTextColumn Header="Название" 
                             Binding="{Binding Title}" 

@@ -7,7 +7,6 @@ using System.ComponentModel;
 using System.Linq;
 using System.Threading.Tasks;
 using MsBox.Avalonia.Enums;
-using TaskManager.Desktop.Models;
 using TaskManager.Desktop.Services;
 
 namespace TaskManager.Desktop.ViewModels;

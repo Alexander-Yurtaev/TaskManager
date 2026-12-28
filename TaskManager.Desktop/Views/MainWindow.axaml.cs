@@ -37,10 +37,9 @@ public partial class MainWindow : Window
     private void InputElement_OnKeyUp(object? sender, KeyEventArgs e)
     {
         if (e.Key != Key.Enter) return;
-        if (sender is not DataGrid grid) return;
-        if (grid.DataContext is not MainViewModel vm) return;
+        if (TaskTable.DataContext is not MainViewModel vm) return;
 
-        if (vm.TaskItems.Any(i => i.IsNew)) return;
+        //if (vm.TaskItems.Any(i => i.IsNew)) return;
 
         var item = new TaskItem
         {
@@ -48,7 +47,8 @@ public partial class MainWindow : Window
         };
         var itemVm = new TaskItemViewModel(item);
         vm.AddItem(itemVm);
-        grid.SelectedItem = itemVm;
+        TaskTable.SelectedItem = itemVm;
+        TaskTable.BeginEdit();
     }
 
     private void DataGrid_OnBeginningEdit(
