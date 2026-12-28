@@ -97,14 +97,6 @@ public partial class MainViewModel : ViewModelBase
         {
             var items = await _repository.GetTaskItemsAsync();
 
-            if (items.Count == 0)
-            {
-                var item = new TaskItem { Title = "Test Task" };
-                var completed = new TaskItem { Title = "Completed Test Task", IsCompleted = true };
-                await _repository.SaveAsync([item, completed], []);
-                items = await _repository.GetTaskItemsAsync();
-            }
-
             foreach (var vm in TaskItems.ToArray())
             {
                 vm.PropertyChanged -= VmOnPropertyChanged;
