@@ -28,7 +28,7 @@ public partial class MainViewModel : ViewModelBase
     }
 
     [ObservableProperty]
-    private ObservableCollection<ITaskItemViewModel> _taskItems = [];
+    private ObservableCollection<ITaskItemWrapper> _taskItems = [];
 
     [RelayCommand(CanExecute = nameof(CanSave))]
     private async Task SaveAsync()
@@ -36,12 +36,12 @@ public partial class MainViewModel : ViewModelBase
         try
         {
             var added = TaskItems
-                .OfType<AddTaskItemViewModel>()
+                .OfType<AddTaskItemWrapper>()
                 .Select(vm => vm.GetAppliedModel())
                 .ToArray();
 
             var updated = TaskItems
-                .OfType<EditTaskItemViewModel>()
+                .OfType<EditTaskItemWrapper>()
                 .Where(t => t is { HasChanged: true })
                 .Select(vm => vm.GetAppliedModel())
                 .ToArray();
@@ -60,8 +60,8 @@ public partial class MainViewModel : ViewModelBase
 
     private bool CanSave()
     {
-        return TaskItems.Any(t => t is AddTaskItemViewModel { HasErrors: false } || 
-                                  t is EditTaskItemViewModel { HasChanged: true });
+        return TaskItems.Any(t => t is AddTaskItemWrapper { HasErrors: false } || 
+                                  t is EditTaskItemWrapper { HasChanged: true });
     }
 
     [RelayCommand]
@@ -69,13 +69,13 @@ public partial class MainViewModel : ViewModelBase
     {
         try
         {
-            if (item is AddTaskItemViewModel model)
+            if (item is AddTaskItemWrapper model)
             {
                 RemoveItemWithUnSubscribe(model);
                 return;
             }
 
-            if (item is not EditTaskItemViewModel editVm) return;
+            if (item is not EditTaskItemWrapper editVm) return;
 
             var result = await _messageService.ShowConfirmDialog("Удаление",
                 $"Вы действительно хотите удалить задачу '{editVm.Title}'?",
@@ -103,7 +103,7 @@ public partial class MainViewModel : ViewModelBase
 
             foreach (var vm in TaskItems.ToArray())
             {
-                if (vm is AddTaskItemViewModel addItemVm)
+                if (vm is AddTaskItemWrapper addItemVm)
                 {
                     RemoveItemWithUnSubscribe(addItemVm);
                 }
@@ -113,7 +113,7 @@ public partial class MainViewModel : ViewModelBase
                 }
             }
             
-            foreach (var vm in items.Select(i => new EditTaskItemViewModel(i)).ToList())
+            foreach (var vm in items.Select(i => new EditTaskItemWrapper(i)).ToList())
             {
                 AddItem(vm);
             }
@@ -127,25 +127,25 @@ public partial class MainViewModel : ViewModelBase
         }
     }
 
-    public void AddItemWithSubscribe(AddTaskItemViewModel vm)
+    public void AddItemWithSubscribe(AddTaskItemWrapper vm)
     {
         vm.PropertyChanged += VmOnPropertyChanged;
         AddItem(vm);
     }
 
-    public void AddItem(ITaskItemViewModel vm)
+    public void AddItem(ITaskItemWrapper vm)
     {
         TaskItems.Add(vm);
         SaveCommand.NotifyCanExecuteChanged();
     }
 
-    public void RemoveItemWithUnSubscribe(AddTaskItemViewModel vm)
+    public void RemoveItemWithUnSubscribe(AddTaskItemWrapper vm)
     {
         vm.PropertyChanged -= VmOnPropertyChanged;
         RemoveItem(vm);
     }
 
-    public void RemoveItem(ITaskItemViewModel vm)
+    public void RemoveItem(ITaskItemWrapper vm)
     {
         TaskItems.Remove(vm);
         SaveCommand.NotifyCanExecuteChanged();
@@ -156,15 +156,15 @@ public partial class MainViewModel : ViewModelBase
         SaveCommand.NotifyCanExecuteChanged();
     }
 
-    public AddTaskItemViewModel AddNewItem()
+    public AddTaskItemWrapper AddNewItem()
     {
         var errorTaskItem = TaskItems
-            .OfType<AddTaskItemViewModel>()
+            .OfType<AddTaskItemWrapper>()
             .FirstOrDefault(t => t.HasErrors);
         
         if (errorTaskItem is not null)
         {
-            var message = errorTaskItem.GetErrors(nameof(AddTaskItemViewModel.Title)).FirstOrDefault()?.ErrorMessage ?? "Ошибка";
+            var message = errorTaskItem.GetErrors(nameof(AddTaskItemWrapper.Title)).FirstOrDefault()?.ErrorMessage ?? "Ошибка";
             _messageService.ShowWarningAsync(message);
             return errorTaskItem;
         }
@@ -173,7 +173,7 @@ public partial class MainViewModel : ViewModelBase
         {
             CreatedAt = DateTime.UtcNow
         };
-        var itemVm = new AddTaskItemViewModel(item);
+        var itemVm = new AddTaskItemWrapper(item);
         AddItemWithSubscribe(itemVm);
         return itemVm;
     }

@@ -2,7 +2,7 @@
 
 namespace TaskManager.Desktop.ViewModels;
 
-public interface ITaskItemViewModel
+public interface ITaskItemWrapper
 {
     Guid Id { get; }
     string Title { get; set; }

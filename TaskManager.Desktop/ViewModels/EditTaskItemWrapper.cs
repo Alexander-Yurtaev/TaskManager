@@ -4,11 +4,11 @@ using TaskManager.Desktop.Models;
 
 namespace TaskManager.Desktop.ViewModels;
 
-public partial class EditTaskItemViewModel : ObservableObject, IEditTaskItemViewModel
+public partial class EditTaskItemWrapper : ObservableObject, IEditTaskItemWrapper
 {
     private readonly TaskItem _model;
 
-    public EditTaskItemViewModel(TaskItem model)
+    public EditTaskItemWrapper(TaskItem model)
     {
         _model = model;
         IsCompleted = _model.IsCompleted;

@@ -5,11 +5,11 @@ using TaskManager.Desktop.Models;
 
 namespace TaskManager.Desktop.ViewModels;
 
-public partial class AddTaskItemViewModel : ObservableValidator, IAddTaskItemViewModel
+public partial class AddTaskItemWrapper : ObservableValidator, IAddTaskItemWrapper
 {
     private readonly TaskItem _model;
 
-    public AddTaskItemViewModel(TaskItem model)
+    public AddTaskItemWrapper(TaskItem model)
     {
         _model = model;
         Title = _model.Title;

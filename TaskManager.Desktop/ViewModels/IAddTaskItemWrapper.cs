@@ -1,6 +1,6 @@
 ﻿namespace TaskManager.Desktop.ViewModels;
 
-public interface IAddTaskItemViewModel : ITaskItemViewModel
+public interface IAddTaskItemWrapper : ITaskItemWrapper
 {
     new string Title { get; set; }
     new bool IsCompleted { get; set; }

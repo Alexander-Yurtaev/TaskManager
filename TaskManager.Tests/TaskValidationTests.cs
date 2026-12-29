@@ -1,11 +1,6 @@
-﻿using AutoMapper;
-using FluentAssertions;
-using Microsoft.Data.Sqlite;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging.Abstractions;
+﻿using FluentAssertions;
 using System.ComponentModel.DataAnnotations;
 using TaskManager.Data.Entities;
-using TaskManager.Data.SQLite;
 
 namespace TaskManager.Tests;
 

@@ -46,7 +46,7 @@ public partial class MainWindow : Window
         object? sender,
         DataGridBeginningEditEventArgs e)
     {
-        if (e.Row.DataContext is not AddTaskItemViewModel)
+        if (e.Row.DataContext is not AddTaskItemWrapper)
         {
             e.Cancel = true;
         }
