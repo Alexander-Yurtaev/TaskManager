@@ -10,11 +10,9 @@
         Title="TaskManager.Desktop"
         KeyUp="InputElement_OnKeyUp">
 
-  <Design.DataContext>
-    <!-- This only sets the DataContext for the previewer in an IDE,
-             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
+  <!--<Design.DataContext>
     <vm:MainViewModel />
-  </Design.DataContext>
+  </Design.DataContext>-->
 
   <Grid Margin="10"
         RowDefinitions="Auto,*,Auto">
@@ -34,11 +32,14 @@
       <DataGrid.Columns>
         <DataGridTextColumn Header="Название"
                             Binding="{Binding Title, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                            IsReadOnly="False"/>
+                            IsReadOnly="False"
+                            Width="*"/>
         <DataGridTextColumn Header="Создан" 
                             Binding="{Binding CreatedAt}"
-                            IsReadOnly="True"/>
-        <DataGridTemplateColumn Header="Завершен">
+                            IsReadOnly="True"
+                            Width="Auto"/>
+        <DataGridTemplateColumn Header="Завершен"
+                                Width="Auto">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate x:CompileBindings="False">
                     <CheckBox IsChecked="{Binding IsCompleted, Mode=TwoWay}"
@@ -47,7 +48,8 @@
                 </DataTemplate>
             </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn IsReadOnly="True">
+        <DataGridTemplateColumn IsReadOnly="True"
+                                Width="Auto">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:CompileBindings="False">
               <Button Command="{Binding DataContext.DeleteCommand,
