@@ -1,5 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using System;
+using System.ComponentModel.DataAnnotations;
 using TaskManager.Desktop.Models;
 
 namespace TaskManager.Desktop.ViewModels;
@@ -18,6 +19,8 @@ public partial class AddTaskItemViewModel : ObservableValidator, IAddTaskItemVie
     public Guid Id => _model.Id;
 
     [ObservableProperty]
+    [NotifyDataErrorInfo]
+    [StringLength(100, MinimumLength = 1, ErrorMessage = "Введите название.")]
     private string _title;
 
     [ObservableProperty]
@@ -36,5 +39,10 @@ public partial class AddTaskItemViewModel : ObservableValidator, IAddTaskItemVie
         };
 
         return result;
+    }
+
+    partial void OnTitleChanged(string value)
+    {
+        ValidateProperty(value, nameof(Title));
     }
 }

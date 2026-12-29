@@ -17,6 +17,11 @@ public class MessageService : IMessageService
         await ShowMessageAsync(Icon.Info, title, message);
     }
 
+    public async Task ShowWarningAsync(string message)
+    {
+        await ShowMessageAsync(Icon.Warning, "Внимание!", message);
+    }
+
     public async Task ShowErrorAsync(string title, Exception ex)
     {
         var message = ex.GetBaseException().Message;

@@ -60,7 +60,7 @@ public partial class MainViewModel : ViewModelBase
 
     private bool CanSave()
     {
-        return TaskItems.Any(t => t is AddTaskItemViewModel || 
+        return TaskItems.Any(t => t is AddTaskItemViewModel { HasErrors: false } || 
                                   t is EditTaskItemViewModel { HasChanged: true });
     }
 
@@ -158,6 +158,17 @@ public partial class MainViewModel : ViewModelBase
 
     public AddTaskItemViewModel AddNewItem()
     {
+        var errorTaskItem = TaskItems
+            .OfType<AddTaskItemViewModel>()
+            .FirstOrDefault(t => t.HasErrors);
+        
+        if (errorTaskItem is not null)
+        {
+            var message = errorTaskItem.GetErrors(nameof(AddTaskItemViewModel.Title)).FirstOrDefault()?.ErrorMessage ?? "Ошибка";
+            _messageService.ShowWarningAsync(message);
+            return errorTaskItem;
+        }
+
         var item = new TaskItem
         {
             CreatedAt = DateTime.UtcNow
