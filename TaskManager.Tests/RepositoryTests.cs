@@ -49,14 +49,15 @@ public class RepositoryTests : IDisposable, IAsyncDisposable
     public async Task AddTasksAsync()
     {
         // Arrange
-        var model = CreateTaskItem("Тестовое задание");
+        var title = "Тестовое задание";
+        var model = CreateTaskItem(title);
 
         // Act
         await _taskRepository.SaveAsync([model], []);
 
         // Assert
-        var count = await _context.TaskItems.CountAsync(TestContext.Current.CancellationToken);
-        count.Should().Be(1);
+        var item = await _context.TaskItems.FirstOrDefaultAsync(t => t.Title == title, TestContext.Current.CancellationToken);
+        item.Should().NotBeNull();
     }
 
     [Fact]
