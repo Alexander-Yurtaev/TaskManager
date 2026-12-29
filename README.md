@@ -9,7 +9,7 @@
 1. Откройте терминал в папке, куда будет сохранен проект
 2. Скачайте исходник проекта, выполнив команду
 ```cmd
-https://github.com/Alexander-Yurtaev/TaskManager.git
+git clone https://github.com/Alexander-Yurtaev/TaskManager.git
 ```
 3. Перейдите в папку с проектом
 ```cmd
