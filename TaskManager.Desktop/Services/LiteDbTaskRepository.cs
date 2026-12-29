@@ -90,7 +90,8 @@ public class LiteDbTaskRepository : ITaskRepository
     {
         foreach (var model in tasks)
         {
-            var entity = await _dbContext.TaskItems.FindAsync(model.Id);
+            var entity = await _dbContext.TaskItems
+                .FirstOrDefaultAsync(t => t.Id == model.Id && !t.IsDeleted);
 
             if (entity == null)
             {
