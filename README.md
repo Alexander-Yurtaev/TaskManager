@@ -140,27 +140,75 @@ dotnet run --project TaskManager.Desktop/TaskManager.Desktop.csproj
 1. 
 
 # Технические требования
-Выполнено частично - вместо PostgreSQL используется SQLite.
 ```Entity Framework Core
 Использовать EF Core 8 или 9 с провайдером PostgreSQL
 ```
+Выполнено частично - вместо PostgreSQL используется SQLite.
 
-Выполнено - файл называется `taskmanager.db`
 ```
 База данных должна храниться в локальном файле (например, tasks.db)
 ```
+Выполнено - файл называется `taskmanager.db`
 
-Выполнено - настроена миграция
 ```
 Настроить миграции (Add-Migration InitialCreate, Update-Database)
 ```
+Выполнено - настроена миграция
 
-Выполнено - см. `DI/ServiceCollectionHelper.cs` -> метод `UseDbContext`
 ```
 DbContext должен быть зарегистрирован через scoped lifetime в DI-контейнере
 ```
+Выполнено - см. `DI/ServiceCollectionHelper.cs` -> метод `UseDbContext`
 
-Выполнено - см `Services/LiteDbTaskRepository.cs`
 ```
 Репозиторий (ITaskRepository) должен инкапсулировать работу с DbSet<TaskItem>
 ```
+Выполнено - см `Services/LiteDbTaskRepository.cs`
+
+# Архитектура
+
+```
+Domain — сущности и бизнес-логика
+```
+Выполнено - `Models/TaskItem.cs`
+
+```
+Infrastructure — EF Core, репозитории, миграции
+```
+Выполнено.
+Основа для DbContext и EF-сущности находятся в проекте `TaskManager.Data`.
+В проекте `TaskManager.Data.SQLite` находится конкретная реализация DbContext для SQLite и миграции для неё.
+Репозитории находятся в проекте `TaskManager.Desktop` в папке `Services`.
+
+```
+Presentation — Avalonia Views + ViewModels
+```
+Выполнено.
+В проекте `TaskManager.Desktop` папки `Views` и `ViewModels` соответственно.
+
+```
+Использовать паттерн MVVM:
+View — только XAML + минимальный code-behind
+```
+Выполнено.
+Вся логика находится вне Views.
+В code-behind у MainWindow реализовано только три обработчика событий UI
+- асинхронная загрузка данных после загрузки окна
+- обработка нажатия на клавишу Enter. Сама логика добавления таска находится во ViewModel
+- запрет на редактирование уже сохраненного таска. В ТЗ не говорится, что сохраненные таски можно редактировать.
+
+```
+ViewModel — логика, команды (ICommand), привязки
+```
+Выполнено.
+
+```
+Использовать ReactiveUI или CommunityToolkit.MVVM для упрощения INotifyPropertyChanged
+```
+Выполнено.
+Используется `CommunityToolkit.MVVM`.
+
+```
+Все операции с БД — асинхронные (async/await)
+```
+Выполнено.
