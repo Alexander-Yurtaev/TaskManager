@@ -20,7 +20,8 @@ public partial class AddTaskItemViewModel : ObservableValidator, IAddTaskItemVie
 
     [ObservableProperty]
     [NotifyDataErrorInfo]
-    [StringLength(100, MinimumLength = 1, ErrorMessage = "Введите название.")]
+    [Required(ErrorMessage = "Введите название.")]
+    [StringLength(100, MinimumLength = 1, ErrorMessage = "Название должно быть до 100 символов.")]
     private string _title;
 
     [ObservableProperty]
