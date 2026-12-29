@@ -137,3 +137,30 @@ dotnet run --project TaskManager.Desktop/TaskManager.Desktop.csproj
 # Структура проекта
 За основу взята структура, описаная в ТЗ, с небольшими изменениями
 
+1. 
+
+# Технические требования
+Выполнено частично - вместо PostgreSQL используется SQLite.
+```Entity Framework Core
+Использовать EF Core 8 или 9 с провайдером PostgreSQL
+```
+
+Выполнено - файл называется `taskmanager.db`
+```
+База данных должна храниться в локальном файле (например, tasks.db)
+```
+
+Выполнено - настроена миграция
+```
+Настроить миграции (Add-Migration InitialCreate, Update-Database)
+```
+
+Выполнено - см. `DI/ServiceCollectionHelper.cs` -> метод `UseDbContext`
+```
+DbContext должен быть зарегистрирован через scoped lifetime в DI-контейнере
+```
+
+Выполнено - см `Services/LiteDbTaskRepository.cs`
+```
+Репозиторий (ITaskRepository) должен инкапсулировать работу с DbSet<TaskItem>
+```
