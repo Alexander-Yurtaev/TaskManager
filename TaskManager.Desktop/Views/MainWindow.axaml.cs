@@ -1,7 +1,6 @@
 using System;
 using Avalonia.Controls;
 using Avalonia.Input;
-using TaskManager.Desktop.Models;
 using TaskManager.Desktop.Services;
 using TaskManager.Desktop.ViewModels;
 
@@ -38,14 +37,7 @@ public partial class MainWindow : Window
         if (e.Key != Key.Enter) return;
         if (TaskTable.DataContext is not MainViewModel vm) return;
 
-        //if (vm.TaskItems.Any(i => i.IsNew)) return;
-
-        var item = new TaskItem
-        {
-            CreatedAt = DateTime.UtcNow
-        };
-        var itemVm = new TaskItemViewModel(item);
-        vm.AddItem(itemVm);
+        var itemVm = vm.AddNewItem();
         TaskTable.SelectedItem = itemVm;
         TaskTable.BeginEdit();
     }
@@ -54,8 +46,7 @@ public partial class MainWindow : Window
         object? sender,
         DataGridBeginningEditEventArgs e)
     {
-        if (e.Row.DataContext is not TaskItemViewModel item ||
-            !item.IsEditing)
+        if (e.Row.DataContext is not AddTaskItemViewModel)
         {
             e.Cancel = true;
         }

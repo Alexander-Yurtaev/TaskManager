@@ -7,6 +7,7 @@ using System.ComponentModel;
 using System.Linq;
 using System.Threading.Tasks;
 using MsBox.Avalonia.Enums;
+using TaskManager.Desktop.Models;
 using TaskManager.Desktop.Services;
 
 namespace TaskManager.Desktop.ViewModels;
@@ -27,7 +28,7 @@ public partial class MainViewModel : ViewModelBase
     }
 
     [ObservableProperty]
-    private ObservableCollection<TaskItemViewModel> _taskItems = [];
+    private ObservableCollection<ITaskItemViewModel> _taskItems = [];
 
     [RelayCommand(CanExecute = nameof(CanSave))]
     private async Task SaveAsync()
@@ -35,12 +36,13 @@ public partial class MainViewModel : ViewModelBase
         try
         {
             var added = TaskItems
-                .Where(t => t.IsNew)
+                .OfType<AddTaskItemViewModel>()
                 .Select(vm => vm.GetAppliedModel())
                 .ToArray();
 
             var updated = TaskItems
-                .Where(t => t is { HasChanged: true, IsNew: false })
+                .OfType<EditTaskItemViewModel>()
+                .Where(t => t is { HasChanged: true })
                 .Select(vm => vm.GetAppliedModel())
                 .ToArray();
 
@@ -58,27 +60,30 @@ public partial class MainViewModel : ViewModelBase
 
     private bool CanSave()
     {
-        return TaskItems.Any(t => t.HasChanged);
+        return TaskItems.Any(t => t is AddTaskItemViewModel || 
+                                  t is EditTaskItemViewModel { HasChanged: true });
     }
 
     [RelayCommand]
-    private async Task DeleteAsync(TaskItemViewModel vm)
+    private async Task DeleteAsync(ObservableObject item)
     {
         try
         {
-            if (vm.IsNew)
+            if (item is AddTaskItemViewModel model)
             {
-                TaskItems.Remove(vm);
+                RemoveItemWithUnSubscribe(model);
                 return;
             }
 
+            if (item is not EditTaskItemViewModel editVm) return;
+
             var result = await _messageService.ShowConfirmDialog("Удаление",
-                $"Вы действительно хотите удалить задачу '{vm.Title}'?",
+                $"Вы действительно хотите удалить задачу '{editVm.Title}'?",
                 ButtonEnum.YesNo, Icon.Question);
 
             if (result != ButtonResult.Yes) return;
 
-            await _repository.DeleteAsync(vm.Model.Id);
+            await _repository.DeleteAsync(editVm.Id);
             await LoadDataAsync();
 
             await _messageService.ShowInfoAsync("Удаление", "Задача удалена");
@@ -98,11 +103,17 @@ public partial class MainViewModel : ViewModelBase
 
             foreach (var vm in TaskItems.ToArray())
             {
-                vm.PropertyChanged -= VmOnPropertyChanged;
-                TaskItems.Remove(vm);
+                if (vm is AddTaskItemViewModel addItemVm)
+                {
+                    RemoveItemWithUnSubscribe(addItemVm);
+                }
+                else
+                {
+                    RemoveItem(vm);
+                }
             }
             
-            foreach (var vm in items.Select(i => new TaskItemViewModel(i)).ToList())
+            foreach (var vm in items.Select(i => new EditTaskItemViewModel(i)).ToList())
             {
                 AddItem(vm);
             }
@@ -116,15 +127,43 @@ public partial class MainViewModel : ViewModelBase
         }
     }
 
-    public void AddItem(TaskItemViewModel vm)
+    public void AddItemWithSubscribe(AddTaskItemViewModel vm)
     {
         vm.PropertyChanged += VmOnPropertyChanged;
+        AddItem(vm);
+    }
+
+    public void AddItem(ITaskItemViewModel vm)
+    {
         TaskItems.Add(vm);
+        SaveCommand.NotifyCanExecuteChanged();
+    }
+
+    public void RemoveItemWithUnSubscribe(AddTaskItemViewModel vm)
+    {
+        vm.PropertyChanged -= VmOnPropertyChanged;
+        RemoveItem(vm);
+    }
+
+    public void RemoveItem(ITaskItemViewModel vm)
+    {
+        TaskItems.Remove(vm);
         SaveCommand.NotifyCanExecuteChanged();
     }
 
     private void VmOnPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         SaveCommand.NotifyCanExecuteChanged();
+    }
+
+    public AddTaskItemViewModel AddNewItem()
+    {
+        var item = new TaskItem
+        {
+            CreatedAt = DateTime.UtcNow
+        };
+        var itemVm = new AddTaskItemViewModel(item);
+        AddItemWithSubscribe(itemVm);
+        return itemVm;
     }
 }

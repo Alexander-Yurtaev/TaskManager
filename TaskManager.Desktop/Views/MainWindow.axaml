@@ -32,18 +32,24 @@
               IsReadOnly="False"
               BeginningEdit="DataGrid_OnBeginningEdit">
       <DataGrid.Columns>
-        <DataGridTextColumn Header="Название" 
-                            Binding="{Binding Title}" 
-                            IsReadOnly="false"/>
+        <DataGridTextColumn Header="Название"
+                            Binding="{Binding Title, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                            IsReadOnly="False"/>
         <DataGridTextColumn Header="Создан" 
                             Binding="{Binding CreatedAt}"
                             IsReadOnly="True"/>
-        <DataGridCheckBoxColumn Header="Завершен" 
-                                Binding="{Binding IsCompleted}"
-                                IsReadOnly="False"/>
+        <DataGridTemplateColumn Header="Завершен">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate x:CompileBindings="False">
+                    <CheckBox IsChecked="{Binding IsCompleted, Mode=TwoWay}"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center"/>
+                </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
         <DataGridTemplateColumn IsReadOnly="True">
           <DataGridTemplateColumn.CellTemplate>
-            <DataTemplate x:CompileBindings="False" DataType="vm:TaskItemViewModel">
+            <DataTemplate x:CompileBindings="False">
               <Button Command="{Binding DataContext.DeleteCommand,
                                             RelativeSource={RelativeSource AncestorType=DataGrid}}"
                       CommandParameter="{Binding}">
