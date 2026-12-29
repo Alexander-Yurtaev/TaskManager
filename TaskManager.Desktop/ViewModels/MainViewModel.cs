@@ -60,8 +60,8 @@ public partial class MainViewModel : ViewModelBase
 
     private bool CanSave()
     {
-        return TaskItems.Any(t => t is AddTaskItemWrapper { HasErrors: false } || 
-                                  t is EditTaskItemWrapper { HasChanged: true });
+        return TaskItems.Any(t =>
+            t is AddTaskItemWrapper { HasErrors: false } or EditTaskItemWrapper { HasChanged: true });
     }
 
     [RelayCommand]
@@ -69,9 +69,9 @@ public partial class MainViewModel : ViewModelBase
     {
         try
         {
-            if (item is AddTaskItemWrapper model)
+            if (item is AddTaskItemWrapper wrapper)
             {
-                RemoveItemWithUnSubscribe(model);
+                RemoveItem(wrapper);
                 return;
             }
 
@@ -101,21 +101,14 @@ public partial class MainViewModel : ViewModelBase
         {
             var items = await _repository.GetTaskItemsAsync();
 
-            foreach (var vm in TaskItems.ToArray())
+            foreach (var wrapper in TaskItems.ToArray())
             {
-                if (vm is AddTaskItemWrapper addItemVm)
-                {
-                    RemoveItemWithUnSubscribe(addItemVm);
-                }
-                else
-                {
-                    RemoveItem(vm);
-                }
+                RemoveItem(wrapper);
             }
             
-            foreach (var vm in items.Select(i => new EditTaskItemWrapper(i)).ToList())
+            foreach (var wrapper in items.Select(i => new EditTaskItemWrapper(i)).ToList())
             {
-                AddItem(vm);
+                AddItem(wrapper);
             }
 
             OnPropertyChanged(nameof(TaskItems));
@@ -127,27 +120,17 @@ public partial class MainViewModel : ViewModelBase
         }
     }
 
-    public void AddItemWithSubscribe(AddTaskItemWrapper vm)
+    public void AddItem(ITaskItemWrapper wrapper)
     {
-        vm.PropertyChanged += VmOnPropertyChanged;
-        AddItem(vm);
-    }
-
-    public void AddItem(ITaskItemWrapper vm)
-    {
-        TaskItems.Add(vm);
+        wrapper.PropertyChanged += VmOnPropertyChanged;
+        TaskItems.Add(wrapper);
         SaveCommand.NotifyCanExecuteChanged();
     }
 
-    public void RemoveItemWithUnSubscribe(AddTaskItemWrapper vm)
+    public void RemoveItem(ITaskItemWrapper wrapper)
     {
-        vm.PropertyChanged -= VmOnPropertyChanged;
-        RemoveItem(vm);
-    }
-
-    public void RemoveItem(ITaskItemWrapper vm)
-    {
-        TaskItems.Remove(vm);
+        wrapper.PropertyChanged -= VmOnPropertyChanged;
+        TaskItems.Remove(wrapper);
         SaveCommand.NotifyCanExecuteChanged();
     }
 
@@ -174,7 +157,7 @@ public partial class MainViewModel : ViewModelBase
             CreatedAt = DateTime.UtcNow
         };
         var itemVm = new AddTaskItemWrapper(item);
-        AddItemWithSubscribe(itemVm);
+        AddItem(itemVm);
         return itemVm;
     }
 }

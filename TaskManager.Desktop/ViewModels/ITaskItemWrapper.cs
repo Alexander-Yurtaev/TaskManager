@@ -1,8 +1,9 @@
 ﻿using System;
+using System.ComponentModel;
 
 namespace TaskManager.Desktop.ViewModels;
 
-public interface ITaskItemWrapper
+public interface ITaskItemWrapper : INotifyPropertyChanged
 {
     Guid Id { get; }
     string Title { get; set; }
